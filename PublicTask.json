@@ -3,54 +3,63 @@
     {
       "Date": "2026-12-18",
       "Requestor": "Khadija Duker-Adam",
+      "SortKey": "concat(coalesce(item()?['Status']?['Value'], item()?['Status'], 'ZZZ'), '_', coalesce(formatDateTime(item()?['Date'], 'yyyy-MM-dd'), '9999-99-99'))",
       "Status": "Ongoing",
       "Title": "CBN FSIC"
     },
     {
       "Date": "2026-12-01",
       "Requestor": "Jonathan Kao (Legal)",
+      "SortKey": "concat(coalesce(item()?['Status']?['Value'], item()?['Status'], 'ZZZ'), '_', coalesce(formatDateTime(item()?['Date'], 'yyyy-MM-dd'), '9999-99-99'))",
       "Status": "Ongoing",
       "Title": "Corp Sec 6-month admin"
     },
     {
       "Date": "2026-12-01",
       "Requestor": "Clara Ang",
+      "SortKey": "concat(coalesce(item()?['Status']?['Value'], item()?['Status'], 'ZZZ'), '_', coalesce(formatDateTime(item()?['Date'], 'yyyy-MM-dd'), '9999-99-99'))",
       "Status": "Ongoing",
       "Title": "China templates"
     },
     {
       "Date": "2026-12-23",
       "Requestor": "Jordan Lim",
+      "SortKey": "concat(coalesce(item()?['Status']?['Value'], item()?['Status'], 'ZZZ'), '_', coalesce(formatDateTime(item()?['Date'], 'yyyy-MM-dd'), '9999-99-99'))",
       "Status": "In processing",
       "Title": "Membership clauses"
     },
     {
       "Date": "2026-12-23",
       "Requestor": "Jordan Lim",
+      "SortKey": "concat(coalesce(item()?['Status']?['Value'], item()?['Status'], 'ZZZ'), '_', coalesce(formatDateTime(item()?['Date'], 'yyyy-MM-dd'), '9999-99-99'))",
       "Status": "Awaiting feedback",
       "Title": "Membership Rider"
     },
     {
       "Date": "2026-12-23",
       "Requestor": "Jonathan Kao (Legal)",
+      "SortKey": "concat(coalesce(item()?['Status']?['Value'], item()?['Status'], 'ZZZ'), '_', coalesce(formatDateTime(item()?['Date'], 'yyyy-MM-dd'), '9999-99-99'))",
       "Status": "Ongoing",
       "Title": "Template harmonisation"
     },
     {
       "Date": "2026-12-24",
       "Requestor": "Jordan Lim",
+      "SortKey": "concat(coalesce(item()?['Status']?['Value'], item()?['Status'], 'ZZZ'), '_', coalesce(formatDateTime(item()?['Date'], 'yyyy-MM-dd'), '9999-99-99'))",
       "Status": "Awaiting feedback",
       "Title": "Membership CL"
     },
     {
       "Date": "2026-12-23",
       "Requestor": "Long Jian Zhang",
+      "SortKey": "concat(coalesce(item()?['Status']?['Value'], item()?['Status'], 'ZZZ'), '_', coalesce(formatDateTime(item()?['Date'], 'yyyy-MM-dd'), '9999-99-99'))",
       "Status": "Ongoing",
       "Title": "Pave"
     },
     {
       "Date": "2026-12-30",
       "Requestor": "Jonathan Kao (Legal)",
+      "SortKey": "concat(coalesce(item()?['Status']?['Value'], item()?['Status'], 'ZZZ'), '_', coalesce(formatDateTime(item()?['Date'], 'yyyy-MM-dd'), '9999-99-99'))",
       "Status": "In processing",
       "Title": "again and again"
     }
