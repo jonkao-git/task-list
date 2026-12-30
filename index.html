@@ -40,7 +40,7 @@
     }
     .cols {
       display: grid;
-      grid-template-columns: 115px 145px 125px 1fr;
+      grid-template-columns: 115px 145px 135px 1fr;
       gap: 8px;
       padding: 7px 14px;
       background: #0000FF;
@@ -55,7 +55,7 @@
     }
     .row {
       display: grid;
-      grid-template-columns: 115px 145px 125px 1fr;
+      grid-template-columns: 115px 145px 135px 1fr;
       gap: 8px;
       align-items: center;
       padding: 8px 14px;
@@ -77,8 +77,8 @@
     }
     .badge {
       display: inline-block;
-      padding: 3px 8px;
-      border-radius: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
       text-align: center;
@@ -86,34 +86,25 @@
       overflow: hidden;
       text-overflow: ellipsis;
       border: 1.5px solid #000000;
+      max-width: 100%;
     }
-    .status-urgent,
-    .status-blocked,
-    .status-overdue {
-      background: #FF0000;
-      color: #FFFFFF;
-    }
-    .status-done,
-    .status-completed,
-    .status-approved,
-    .status-closed {
+    .pill-completed {
       background: #008000;
       color: #FFFFFF;
     }
-    .status-progress,
-    .status-active,
-    .status-open,
-    .status-new {
-      background: #0000FF;
-      color: #FFFFFF;
-    }
-    .status-pending,
-    .status-review,
-    .status-waiting {
+    .pill-feedback {
       background: #FFFF00;
       color: #000000;
     }
-    .status-default {
+    .pill-ongoing {
+      background: #FF0000;
+      color: #FFFFFF;
+    }
+    .pill-processing {
+      background: #0000FF;
+      color: #FFFFFF;
+    }
+    .pill-default {
       background: #FFFFFF;
       color: #000000;
     }
@@ -148,30 +139,30 @@
   </ul>
 
   <script>
-    const MAX_ROWS = 8; // Keeps rows legible within 480px height
+    const MAX_ROWS = 8;
 
     function getStatusClass(statusText) {
-      const s = String(statusText || "").toLowerCase();
-      if (s.includes("urgent") || s.includes("block") || s.includes("overdue") || s.includes("reject")) {
-        return "status-urgent";
+      const s = String(statusText || "").trim().toLowerCase();
+      if (s === "completed" || s.includes("complet")) {
+        return "pill-completed";
       }
-      if (s.includes("complete") || s.includes("done") || s.includes("approv") || s.includes("closed")) {
-        return "status-done";
+      if (s === "awaiting feedback" || s.includes("feedback")) {
+        return "pill-feedback";
       }
-      if (s.includes("progress") || s.includes("active") || s.includes("open") || s.includes("new")) {
-        return "status-progress";
+      if (s === "ongoing" || s.includes("ongoing")) {
+        return "pill-ongoing";
       }
-      if (s.includes("pend") || s.includes("review") || s.includes("wait")) {
-        return "status-pending";
+      if (s === "in processing" || s.includes("process")) {
+        return "pill-processing";
       }
-      return "status-default";
+      return "pill-default";
     }
 
     function formatDate(val) {
       if (!val) return "-";
       const d = new Date(val);
       if (Number.isNaN(d.getTime())) return String(val).slice(0, 10);
-      return d.toLocaleDateString("en-CA"); // YYYY-MM-DD
+      return d.toLocaleDateString("en-CA");
     }
 
     function pickField(obj, keys, fallback = "-") {
