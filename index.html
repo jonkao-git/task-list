@@ -11,7 +11,7 @@
       --ongoing-bg: #ffff00;
       --ongoing-fg: #000000;
       --feedback-bg: #ff0000;
-      --feedback-fg: #000000;
+      --feedback-fg: #ffffff;
       --processing-bg: #0000ff;
       --processing-fg: #ffffff;
     }
@@ -255,15 +255,4 @@
       try {
         const sep = JSON_URL.includes("?") ? "&" : "?";
         const res = await fetch(`${JSON_URL}${sep}_=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        renderTasks(data);
-      } catch (err) {
-        listEl.innerHTML = `<p class="state-msg">Unable to load PublicTask.json (${err.message})</p>`;
-      }
-    }
-
-    loadTasks();
-  </script>
-</body>
-</html>
+        if (!res.ok) throw
