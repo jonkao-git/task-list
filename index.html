@@ -224,4 +224,33 @@
         const statusCell = document.createElement("div");
         statusCell.className = "status-cell";
 
-        const pill
+        const pillEl = document.createElement("span");
+        pillEl.className = `pill ${pillClass}`;
+        pillEl.textContent = status;
+
+        statusCell.appendChild(pillEl);
+
+        row.appendChild(titleEl);
+        row.appendChild(reqEl);
+        row.appendChild(statusCell);
+        listEl.appendChild(row);
+      });
+    }
+
+    async function loadTasks() {
+      const listEl = document.getElementById("task-list");
+      try {
+        const sep = JSON_URL.includes("?") ? "&" : "?";
+        const res = await fetch(`${JSON_URL}${sep}_=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        renderTasks(data);
+      } catch (err) {
+        listEl.innerHTML = `<p class="state-msg">Unable to load PublicTask.json (${err.message})</p>`;
+      }
+    }
+
+    loadTasks();
+  </script>
+</body>
+</html>
