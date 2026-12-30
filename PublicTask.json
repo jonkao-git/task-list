@@ -3,81 +3,49 @@
     {
       "Date": "2026-12-18",
       "Requestor": "Khadija Duker-Adam",
-      "Status": {
-        "@odata.type": "#Microsoft.Azure.Connectors.SharePoint.SPListExpandedReference",
-        "Id": 1,
-        "Value": "Ongoing"
-      },
+      "Status": "Ongoing",
       "Title": "CBN FSIC"
     },
     {
       "Date": "2026-12-01",
       "Requestor": "Jonathan Kao (Legal)",
-      "Status": {
-        "@odata.type": "#Microsoft.Azure.Connectors.SharePoint.SPListExpandedReference",
-        "Id": 1,
-        "Value": "Ongoing"
-      },
+      "Status": "Ongoing",
       "Title": "Corp Sec 6-month admin"
     },
     {
       "Date": "2026-12-01",
       "Requestor": "Clara Ang",
-      "Status": {
-        "@odata.type": "#Microsoft.Azure.Connectors.SharePoint.SPListExpandedReference",
-        "Id": 1,
-        "Value": "Ongoing"
-      },
+      "Status": "Ongoing",
       "Title": "China templates"
     },
     {
       "Date": "2026-12-23",
       "Requestor": "Jordan Lim",
-      "Status": {
-        "@odata.type": "#Microsoft.Azure.Connectors.SharePoint.SPListExpandedReference",
-        "Id": 0,
-        "Value": "In processing"
-      },
+      "Status": "In processing",
       "Title": "Membership clauses"
     },
     {
       "Date": "2026-12-23",
       "Requestor": "Jordan Lim",
-      "Status": {
-        "@odata.type": "#Microsoft.Azure.Connectors.SharePoint.SPListExpandedReference",
-        "Id": 2,
-        "Value": "Awaiting feedback"
-      },
+      "Status": "Awaiting feedback",
       "Title": "Membership Rider"
     },
     {
       "Date": "2026-12-23",
       "Requestor": "Jonathan Kao (Legal)",
-      "Status": {
-        "@odata.type": "#Microsoft.Azure.Connectors.SharePoint.SPListExpandedReference",
-        "Id": 1,
-        "Value": "Ongoing"
-      },
+      "Status": "Ongoing",
       "Title": "Template harmonisation"
     },
     {
       "Date": "2026-12-24",
       "Requestor": "Jordan Lim",
-      "Status": {
-        "@odata.type": "#Microsoft.Azure.Connectors.SharePoint.SPListExpandedReference",
-        "Id": 2,
-        "Value": "Awaiting feedback"
-      },
+      "Status": "Awaiting feedback",
       "Title": "Membership CL"
     },
     {
       "Date": "2026-12-23",
       "Requestor": "Long Jian Zhang",
-      "Status": {
-        "@odata.type": "#Microsoft.Azure.Connectors.SharePoint.SPListExpandedReference",
-        "Id": 1,
-        "Value": "Ongoing"
-      },
+      "Status": "Ongoing",
       "Title": "Pave"
     }
   ]
