@@ -1,32 +1,246 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8" />
+  <meta name="viewport" content="width=800, initial-scale=1.0" />
+  <title>Public Tasks</title>
   <style>
-    body { font-family: sans-serif; margin: 16px; background: #fff; color: #111; width: 768px; }
-    h1 { font-size: 28px; margin: 0 0 12px; border-bottom: 2px solid #111; padding-bottom: 6px; }
-    ul { list-style: none; padding: 0; margin: 0; font-size: 22px; }
-    li { padding: 8px 0; border-bottom: 1px solid #ddd; }
+    * {
+      box-sizing: border-box;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 800px;
+      height: 480px;
+      overflow: hidden;
+      background: #FFFFFF;
+      color: #000000;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #000000;
+      color: #FFFFFF;
+      padding: 8px 14px;
+      height: 44px;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+    .header .meta {
+      font-size: 13px;
+      color: #FFFF00;
+      font-weight: 700;
+    }
+    .cols {
+      display: grid;
+      grid-template-columns: 115px 145px 125px 1fr;
+      gap: 8px;
+      padding: 7px 14px;
+      background: #0000FF;
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 115px 145px 125px 1fr;
+      gap: 8px;
+      align-items: center;
+      padding: 8px 14px;
+      border-bottom: 2px solid #000000;
+      background: #FFFFFF;
+      font-size: 15px;
+      line-height: 1.25;
+    }
+    .date {
+      font-weight: 700;
+      color: #000000;
+      white-space: nowrap;
+    }
+    .requestor {
+      color: #000000;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      border: 1.5px solid #000000;
+    }
+    .status-urgent,
+    .status-blocked,
+    .status-overdue {
+      background: #FF0000;
+      color: #FFFFFF;
+    }
+    .status-done,
+    .status-completed,
+    .status-approved,
+    .status-closed {
+      background: #008000;
+      color: #FFFFFF;
+    }
+    .status-progress,
+    .status-active,
+    .status-open,
+    .status-new {
+      background: #0000FF;
+      color: #FFFFFF;
+    }
+    .status-pending,
+    .status-review,
+    .status-waiting {
+      background: #FFFF00;
+      color: #000000;
+    }
+    .status-default {
+      background: #FFFFFF;
+      color: #000000;
+    }
+    .title {
+      font-weight: 700;
+      color: #000000;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .empty {
+      padding: 24px 14px;
+      font-size: 18px;
+      font-weight: 700;
+      color: #000000;
+    }
   </style>
 </head>
 <body>
-  <h1>SharePoint Tasks</h1>
-  <ul id="tasks"><li>Loading...</li></ul>
+  <div class="header">
+    <h1>PUBLIC TASK LIST</h1>
+    <div class="meta" id="count">Loading...</div>
+  </div>
+  <div class="cols">
+    <div>Date</div>
+    <div>Requestor</div>
+    <div>Status</div>
+    <div>Title</div>
+  </div>
+  <ul class="list" id="task-list">
+    <li class="empty">Loading tasks...</li>
+  </ul>
+
   <script>
+    const MAX_ROWS = 8; // Keeps rows legible within 480px height
+
+    function getStatusClass(statusText) {
+      const s = String(statusText || "").toLowerCase();
+      if (s.includes("urgent") || s.includes("block") || s.includes("overdue") || s.includes("reject")) {
+        return "status-urgent";
+      }
+      if (s.includes("complete") || s.includes("done") || s.includes("approv") || s.includes("closed")) {
+        return "status-done";
+      }
+      if (s.includes("progress") || s.includes("active") || s.includes("open") || s.includes("new")) {
+        return "status-progress";
+      }
+      if (s.includes("pend") || s.includes("review") || s.includes("wait")) {
+        return "status-pending";
+      }
+      return "status-default";
+    }
+
+    function formatDate(val) {
+      if (!val) return "-";
+      const d = new Date(val);
+      if (Number.isNaN(d.getTime())) return String(val).slice(0, 10);
+      return d.toLocaleDateString("en-CA"); // YYYY-MM-DD
+    }
+
+    function pickField(obj, keys, fallback = "-") {
+      for (const k of keys) {
+        if (obj && obj[k] !== undefined && obj[k] !== null && String(obj[k]).trim() !== "") {
+          return obj[k];
+        }
+      }
+      return fallback;
+    }
+
     fetch("./PublicTask.json?t=" + Date.now())
-      .then(r => r.json())
-      .then(data => {
-        const list = Array.isArray(data) ? data : (data.items || data.value || []);
-        const ul = document.getElementById("tasks");
-        ul.innerHTML = "";
-        list.forEach(item => {
+      .then((res) => {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      })
+      .then((raw) => {
+        const rows = Array.isArray(raw)
+          ? raw
+          : (raw.items || raw.value || raw.tasks || raw.data || []);
+
+        const listEl = document.getElementById("task-list");
+        const countEl = document.getElementById("count");
+        listEl.innerHTML = "";
+
+        if (!Array.isArray(rows) || rows.length === 0) {
+          countEl.textContent = "0 ITEMS";
+          listEl.innerHTML = '<li class="empty">No tasks found in PublicTask.json.</li>';
+          return;
+        }
+
+        const visible = rows.slice(0, MAX_ROWS);
+        countEl.textContent = `${rows.length} TOTAL (SHOWING ${visible.length})`;
+
+        visible.forEach((item) => {
+          const dateVal = formatDate(pickField(item, ["Date", "date", "Created", "DueDate", "dueDate"]));
+          const requestorVal = pickField(item, ["Requestor", "requestor", "Requester", "requester", "Author"]);
+          const statusVal = pickField(item, ["Status", "status", "TaskStatus", "State"]);
+          const titleVal = pickField(item, ["Title", "title", "Name", "Task", "Subject"], "(No Title)");
+
           const li = document.createElement("li");
-          li.textContent = item.Title || item.title || JSON.stringify(item);
-          ul.appendChild(li);
+          li.className = "row";
+
+          const dateDiv = document.createElement("div");
+          dateDiv.className = "date";
+          dateDiv.textContent = dateVal;
+
+          const reqDiv = document.createElement("div");
+          reqDiv.className = "requestor";
+          reqDiv.textContent = requestorVal;
+
+          const statusWrap = document.createElement("div");
+          const badge = document.createElement("span");
+          badge.className = "badge " + getStatusClass(statusVal);
+          badge.textContent = statusVal;
+          statusWrap.appendChild(badge);
+
+          const titleDiv = document.createElement("div");
+          titleDiv.className = "title";
+          titleDiv.textContent = titleVal;
+
+          li.append(dateDiv, reqDiv, statusWrap, titleDiv);
+          listEl.appendChild(li);
         });
       })
-      .catch(() => {
-        document.getElementById("tasks").innerHTML = "<li>Could not load PublicTask.json</li>";
+      .catch((err) => {
+        document.getElementById("count").textContent = "ERROR";
+        document.getElementById("task-list").innerHTML =
+          `<li class="empty">Failed to load PublicTask.json (${err.message}).</li>`;
       });
   </script>
 </body>
