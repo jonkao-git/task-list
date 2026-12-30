@@ -12,11 +12,16 @@
       margin: 0;
       padding: 0;
       width: 100%;
+      height: 100vh;
       min-width: 800px;
       min-height: 480px;
+      overflow: hidden;
       background: #FFFFFF;
       color: #000000;
-      font-family: Arial, Helvetica, sans-serif;
+      font-family: Arial, Helvetica, "Liberation Sans", "DejaVu Sans", sans-serif;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
     }
     .header {
       display: flex;
@@ -26,64 +31,76 @@
       background: #000000;
       color: #FFFFFF;
       padding: 8px 14px;
-      min-height: 44px;
+      min-height: 46px;
+      flex-shrink: 0;
     }
     .header h1 {
       margin: 0;
       font-size: clamp(18px, 2.5vw, 22px);
-      font-weight: 700;
-      letter-spacing: 0.3px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
     }
     .header .meta {
-      font-size: clamp(12px, 1.6vw, 14px);
+      font-size: clamp(13px, 1.7vw, 15px);
       color: #FFFF00;
-      font-weight: 700;
+      font-weight: 800;
       white-space: nowrap;
     }
     .cols {
       display: grid;
-      grid-template-columns: minmax(105px, 14%) minmax(130px, 18%) minmax(145px, 20%) minmax(220px, 1fr);
+      grid-template-columns: minmax(110px, 14%) minmax(135px, 18%) minmax(150px, 20%) minmax(220px, 1fr);
       gap: 8px;
       padding: 7px 14px;
       background: #0000FF;
       color: #FFFFFF;
-      font-size: clamp(13px, 1.75vw, 15px);
-      font-weight: 700;
+      font-size: clamp(13px, 1.8vw, 15px);
+      font-weight: 800;
+      flex-shrink: 0;
     }
     .list {
       list-style: none;
       margin: 0;
       padding: 0;
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
     }
     .row {
       display: grid;
-      grid-template-columns: minmax(105px, 14%) minmax(130px, 18%) minmax(145px, 20%) minmax(220px, 1fr);
+      grid-template-columns: minmax(110px, 14%) minmax(135px, 18%) minmax(150px, 20%) minmax(220px, 1fr);
       gap: 8px;
       align-items: center;
-      padding: 8px 14px;
+      flex: 1 1 0;
+      min-height: 0;
+      padding: 4px 14px;
       border-bottom: 2px solid #000000;
       background: #FFFFFF;
-      font-size: clamp(14px, 1.85vw, 16px);
-      line-height: 1.25;
+      font-size: clamp(15px, 2.05vw, 18px);
+      line-height: 1.2;
+    }
+    .row:last-child {
+      border-bottom: none;
     }
     .date {
-      font-weight: 700;
+      font-weight: 800;
       color: #000000;
       white-space: nowrap;
     }
     .requestor {
+      font-weight: 700;
       color: #000000;
       overflow-wrap: anywhere;
     }
     .badge {
       display: inline-block;
-      padding: 3px 10px;
+      padding: 4px 11px;
       border-radius: 999px;
-      font-size: clamp(11px, 1.5vw, 13px);
-      font-weight: 700;
+      font-size: clamp(12px, 1.6vw, 14px);
+      font-weight: 800;
       text-align: center;
       white-space: nowrap;
-      border: 1.5px solid #000000;
+      border: 2px solid #000000;
       max-width: 100%;
     }
     .pill-completed {
@@ -107,14 +124,17 @@
       color: #000000;
     }
     .title {
-      font-weight: 700;
+      font-weight: 800;
       color: #000000;
       overflow-wrap: anywhere;
     }
     .empty {
+      flex: 1 1 auto;
+      display: flex;
+      align-items: center;
       padding: 24px 14px;
       font-size: 18px;
-      font-weight: 700;
+      font-weight: 800;
       color: #000000;
     }
     @media (max-width: 799px) {
@@ -122,7 +142,7 @@
         min-width: 100%;
       }
       .cols, .row {
-        grid-template-columns: 100px 120px 130px 1fr;
+        grid-template-columns: 105px 125px 135px 1fr;
       }
     }
   </style>
@@ -150,7 +170,7 @@
     function getMaxRows() {
       const h = Math.max(window.innerHeight || BASE_HEIGHT, BASE_HEIGHT);
       const scale = Math.max(window.innerWidth || BASE_WIDTH, BASE_WIDTH) / BASE_WIDTH;
-      const estimatedRows = Math.floor(((h - 84) / (44 * scale)));
+      const estimatedRows = Math.floor((h - 86) / (48 * scale));
       return Math.max(BASE_MAX_ROWS, estimatedRows);
     }
 
@@ -172,9 +192,11 @@
     }
 
     function formatDate(val) {
-      if (!val) return "-";
-      const d = new Date(val);
-      if (Number.isNaN(d.getTime())) return String(val).slice(0, 10);
+      if (val === undefined || val === null) return "-";
+      const str = String(val).trim();
+      if (!str) return "-";
+      const d = new Date(str);
+      if (Number.isNaN(d.getTime())) return str.slice(0, 12);
       return d.toLocaleDateString("en-CA");
     }
 
@@ -195,17 +217,17 @@
       listEl.innerHTML = "";
 
       if (!Array.isArray(loadedRows) || loadedRows.length === 0) {
-        countEl.textContent = "0 ITEMS";
+        countEl.textContent = "SHOWING 0";
         listEl.innerHTML = '<li class="empty">No tasks found in PublicTask.json.</li>';
         return;
       }
 
       const maxRows = getMaxRows();
       const visible = loadedRows.slice(0, maxRows);
-      countEl.textContent = `${loadedRows.length} TOTAL (SHOWING ${visible.length})`;
+      countEl.textContent = `SHOWING ${visible.length}`;
 
       visible.forEach((item) => {
-        const dateVal = formatDate(pickField(item, ["Date", "date", "Created", "DueDate", "dueDate"]));
+        const dateVal = formatDate(pickField(item, ["Date", "date", "EntryDate", "Created", "DueDate", "dueDate"]));
         const requestorVal = pickField(item, ["Requestor", "requestor", "Requester", "requester", "Author"]);
         const statusVal = pickField(item, ["Status", "status", "TaskStatus", "State"]);
         const titleVal = pickField(item, ["Title", "title", "Name", "Task", "Subject"], "(No Title)");
