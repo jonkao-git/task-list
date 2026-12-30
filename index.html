@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=800, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Public Tasks</title>
   <style>
     * {
@@ -11,9 +11,9 @@
     html, body {
       margin: 0;
       padding: 0;
-      width: 800px;
-      height: 480px;
-      overflow: hidden;
+      width: 100%;
+      min-width: 800px;
+      min-height: 480px;
       background: #FFFFFF;
       color: #000000;
       font-family: Arial, Helvetica, sans-serif;
@@ -22,30 +22,32 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 12px;
       background: #000000;
       color: #FFFFFF;
       padding: 8px 14px;
-      height: 44px;
+      min-height: 44px;
     }
     .header h1 {
       margin: 0;
-      font-size: 20px;
+      font-size: clamp(18px, 2.5vw, 22px);
       font-weight: 700;
       letter-spacing: 0.3px;
     }
     .header .meta {
-      font-size: 13px;
+      font-size: clamp(12px, 1.6vw, 14px);
       color: #FFFF00;
       font-weight: 700;
+      white-space: nowrap;
     }
     .cols {
       display: grid;
-      grid-template-columns: 115px 145px 135px 1fr;
+      grid-template-columns: minmax(105px, 14%) minmax(130px, 18%) minmax(145px, 20%) minmax(220px, 1fr);
       gap: 8px;
       padding: 7px 14px;
       background: #0000FF;
       color: #FFFFFF;
-      font-size: 14px;
+      font-size: clamp(13px, 1.75vw, 15px);
       font-weight: 700;
     }
     .list {
@@ -55,13 +57,13 @@
     }
     .row {
       display: grid;
-      grid-template-columns: 115px 145px 135px 1fr;
+      grid-template-columns: minmax(105px, 14%) minmax(130px, 18%) minmax(145px, 20%) minmax(220px, 1fr);
       gap: 8px;
       align-items: center;
       padding: 8px 14px;
       border-bottom: 2px solid #000000;
       background: #FFFFFF;
-      font-size: 15px;
+      font-size: clamp(14px, 1.85vw, 16px);
       line-height: 1.25;
     }
     .date {
@@ -71,20 +73,16 @@
     }
     .requestor {
       color: #000000;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      overflow-wrap: anywhere;
     }
     .badge {
       display: inline-block;
       padding: 3px 10px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: clamp(11px, 1.5vw, 13px);
       font-weight: 700;
       text-align: center;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
       border: 1.5px solid #000000;
       max-width: 100%;
     }
@@ -93,12 +91,12 @@
       color: #FFFFFF;
     }
     .pill-feedback {
-      background: #FFFF00;
-      color: #000000;
-    }
-    .pill-ongoing {
       background: #FF0000;
       color: #FFFFFF;
+    }
+    .pill-ongoing {
+      background: #FFFF00;
+      color: #000000;
     }
     .pill-processing {
       background: #0000FF;
@@ -111,15 +109,21 @@
     .title {
       font-weight: 700;
       color: #000000;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      overflow-wrap: anywhere;
     }
     .empty {
       padding: 24px 14px;
       font-size: 18px;
       font-weight: 700;
       color: #000000;
+    }
+    @media (max-width: 799px) {
+      html, body {
+        min-width: 100%;
+      }
+      .cols, .row {
+        grid-template-columns: 100px 120px 130px 1fr;
+      }
     }
   </style>
 </head>
@@ -139,7 +143,16 @@
   </ul>
 
   <script>
-    const MAX_ROWS = 8;
+    const BASE_WIDTH = 800;
+    const BASE_HEIGHT = 480;
+    const BASE_MAX_ROWS = 8;
+
+    function getMaxRows() {
+      const h = Math.max(window.innerHeight || BASE_HEIGHT, BASE_HEIGHT);
+      const scale = Math.max(window.innerWidth || BASE_WIDTH, BASE_WIDTH) / BASE_WIDTH;
+      const estimatedRows = Math.floor(((h - 84) / (44 * scale)));
+      return Math.max(BASE_MAX_ROWS, estimatedRows);
+    }
 
     function getStatusClass(statusText) {
       const s = String(statusText || "").trim().toLowerCase();
@@ -174,59 +187,67 @@
       return fallback;
     }
 
+    let loadedRows = [];
+
+    function renderTasks() {
+      const listEl = document.getElementById("task-list");
+      const countEl = document.getElementById("count");
+      listEl.innerHTML = "";
+
+      if (!Array.isArray(loadedRows) || loadedRows.length === 0) {
+        countEl.textContent = "0 ITEMS";
+        listEl.innerHTML = '<li class="empty">No tasks found in PublicTask.json.</li>';
+        return;
+      }
+
+      const maxRows = getMaxRows();
+      const visible = loadedRows.slice(0, maxRows);
+      countEl.textContent = `${loadedRows.length} TOTAL (SHOWING ${visible.length})`;
+
+      visible.forEach((item) => {
+        const dateVal = formatDate(pickField(item, ["Date", "date", "Created", "DueDate", "dueDate"]));
+        const requestorVal = pickField(item, ["Requestor", "requestor", "Requester", "requester", "Author"]);
+        const statusVal = pickField(item, ["Status", "status", "TaskStatus", "State"]);
+        const titleVal = pickField(item, ["Title", "title", "Name", "Task", "Subject"], "(No Title)");
+
+        const li = document.createElement("li");
+        li.className = "row";
+
+        const dateDiv = document.createElement("div");
+        dateDiv.className = "date";
+        dateDiv.textContent = dateVal;
+
+        const reqDiv = document.createElement("div");
+        reqDiv.className = "requestor";
+        reqDiv.textContent = requestorVal;
+
+        const statusWrap = document.createElement("div");
+        const badge = document.createElement("span");
+        badge.className = "badge " + getStatusClass(statusVal);
+        badge.textContent = statusVal;
+        statusWrap.appendChild(badge);
+
+        const titleDiv = document.createElement("div");
+        titleDiv.className = "title";
+        titleDiv.textContent = titleVal;
+
+        li.append(dateDiv, reqDiv, statusWrap, titleDiv);
+        listEl.appendChild(li);
+      });
+    }
+
+    window.addEventListener("resize", renderTasks);
+
     fetch("./PublicTask.json?t=" + Date.now())
       .then((res) => {
         if (!res.ok) throw new Error("HTTP " + res.status);
         return res.json();
       })
       .then((raw) => {
-        const rows = Array.isArray(raw)
+        loadedRows = Array.isArray(raw)
           ? raw
           : (raw.items || raw.value || raw.tasks || raw.data || []);
-
-        const listEl = document.getElementById("task-list");
-        const countEl = document.getElementById("count");
-        listEl.innerHTML = "";
-
-        if (!Array.isArray(rows) || rows.length === 0) {
-          countEl.textContent = "0 ITEMS";
-          listEl.innerHTML = '<li class="empty">No tasks found in PublicTask.json.</li>';
-          return;
-        }
-
-        const visible = rows.slice(0, MAX_ROWS);
-        countEl.textContent = `${rows.length} TOTAL (SHOWING ${visible.length})`;
-
-        visible.forEach((item) => {
-          const dateVal = formatDate(pickField(item, ["Date", "date", "Created", "DueDate", "dueDate"]));
-          const requestorVal = pickField(item, ["Requestor", "requestor", "Requester", "requester", "Author"]);
-          const statusVal = pickField(item, ["Status", "status", "TaskStatus", "State"]);
-          const titleVal = pickField(item, ["Title", "title", "Name", "Task", "Subject"], "(No Title)");
-
-          const li = document.createElement("li");
-          li.className = "row";
-
-          const dateDiv = document.createElement("div");
-          dateDiv.className = "date";
-          dateDiv.textContent = dateVal;
-
-          const reqDiv = document.createElement("div");
-          reqDiv.className = "requestor";
-          reqDiv.textContent = requestorVal;
-
-          const statusWrap = document.createElement("div");
-          const badge = document.createElement("span");
-          badge.className = "badge " + getStatusClass(statusVal);
-          badge.textContent = statusVal;
-          statusWrap.appendChild(badge);
-
-          const titleDiv = document.createElement("div");
-          titleDiv.className = "title";
-          titleDiv.textContent = titleVal;
-
-          li.append(dateDiv, reqDiv, statusWrap, titleDiv);
-          listEl.appendChild(li);
-        });
+        renderTasks();
       })
       .catch((err) => {
         document.getElementById("count").textContent = "ERROR";
