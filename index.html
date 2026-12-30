@@ -255,4 +255,15 @@
       try {
         const sep = JSON_URL.includes("?") ? "&" : "?";
         const res = await fetch(`${JSON_URL}${sep}_=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) throw
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        renderTasks(data);
+      } catch (err) {
+        listEl.innerHTML = `<p class="state-msg">Unable to load PublicTask.json (${err.message})</p>`;
+      }
+    }
+
+    loadTasks();
+  </script>
+</body>
+</html>
