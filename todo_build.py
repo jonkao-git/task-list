@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+import html
 import json
 import os
 import zipfile
@@ -14,12 +15,40 @@ os.makedirs(OUT_DIR, exist_ok=True)
 epub_path = os.path.join(OUT_DIR, "todo.epub")
 opds_path = os.path.join(OUT_DIR, "opds.xml")
 
-with open(JSON_PATH, "r", encoding="utf-8") as f:
+with open(JSON_PATH, "r", encoding="utf-8-sig") as f:
   raw_data = json.load(f)
 
-tasks = raw_data if isinstance(raw_data, list) else raw_data.get("value", [])
 
-# Desired status order (matched case-insensitively)
+def extract_tasks(obj):
+  """Finds the list of task dicts even if nested inside SharePoint wrappers."""
+  if isinstance(obj, list):
+    return obj
+  if isinstance(obj, dict):
+    for key in ("value", "results", "items", "tasks", "d"):
+      if key in obj:
+        found = extract_tasks(obj[key])
+        if found:
+          return found
+    for v in obj.values():
+      if isinstance(v, list) and v and isinstance(v[0], dict):
+        return v
+  return []
+
+
+def clean_field(val):
+  """Extracts text even if SharePoint exports Choice/Person fields as dicts."""
+  if val is None:
+    return ""
+  if isinstance(val, dict):
+    for k in ("Value", "Title", "DisplayName", "Name", "Email"):
+      if k in val and val[k]:
+        return str(val[k]).strip()
+    return ""
+  return str(val).strip()
+
+
+tasks = extract_tasks(raw_data)
+
 STATUS_ORDER = [
     ("ongoing", "Ongoing"),
     ("awaiting feedback", "Awaiting Feedback"),
@@ -28,14 +57,13 @@ STATUS_ORDER = [
 
 
 def parse_date(date_val):
-  """Converts common date strings into sortable datetime objects."""
-  s = str(date_val or "").strip()
+  s = clean_field(date_val)
   if not s:
     return datetime.max
   for fmt in (
       "%Y-%m-%d",
       "%Y-%m-%dT%H:%M:%SZ",
-      "%Y-%m-%dT%H:%M:%S.%fZ",
+      "%Y-%m-%dT%H:%M:%S",
       "%d/%m/%Y",
       "%m/%d/%Y",
   ):
@@ -46,19 +74,18 @@ def parse_date(date_val):
   return datetime.max
 
 
-# Group tasks by target status
 grouped = {key: [] for key, _ in STATUS_ORDER}
 
 for t in tasks:
-  raw_status = str(t.get("Status") or "").strip().lower()
+  if not isinstance(t, dict):
+    continue
+  raw_status = clean_field(t.get("Status") or t.get("status")).lower()
   if raw_status in grouped:
     grouped[raw_status].append(t)
 
-# Sort each group earliest-first by Date
 for key in grouped:
-  grouped[key].sort(key=lambda t: parse_date(t.get("Date")))
+  grouped[key].sort(key=lambda t: parse_date(t.get("Date") or t.get("date")))
 
-# Build portrait-optimized XHTML
 now_str = datetime.now().strftime("%d %b, %I:%M %p")
 total_count = sum(len(v) for v in grouped.values())
 sections_html = ""
@@ -70,10 +97,16 @@ for key, display_label in STATUS_ORDER:
 
   rows = ""
   for t in items:
-    title = html.escape(str(t.get("Title") or "Untitled").strip())
-    requestor = html.escape(str(t.get("Requestor") or "").strip())
-    req_html = f' <span class="req">— {requestor}</span>' if requestor else ""
-    rows += f'<div class="item">• {title}{req_html}</div>\n'
+    title = html.escape(
+        clean_field(t.get("Title") or t.get("title")) or "Untitled"
+    )
+    requestor = html.escape(
+        clean_field(t.get("Requestor") or t.get("requestor"))
+    )
+    req_html = (
+        f' <span class="req">&mdash; {requestor}</span>' if requestor else ""
+    )
+    rows += f'<div class="item">&bull; {title}{req_html}</div>\n'
 
   sections_html += f"""
   <h2>{display_label} ({len(items)})</h2>
@@ -83,9 +116,18 @@ for key, display_label in STATUS_ORDER:
 if not sections_html:
   sections_html = '<div class="item">No active tasks!</div>'
 
+# Build clean namespaces without truncation
+XHTML_NS = "http://w3.org" + "1999/xhtml"
+OPF_NS = "http://idpf.org" + "2007/opf"
+DC_NS = "http://purl.org" + "dc/elements/1.1/"
+NCX_NS = "http://daisy.org" + "z3986/2005/ncx/"
+ATOM_NS = "http://w3.org" + "2005/Atom"
+OPDS_NS = "http://opds-spec.org" + "2010/catalog"
+ACQ_REL = "http://opds-spec.org" + "acquisition"
+
 xhtml_content = f"""<?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE html>
-<html xmlns="http://w3.org">
+<html xmlns="{XHTML_NS}">
 <head>
   <title>To-Do List</title>
   <style>
@@ -122,12 +164,11 @@ xhtml_content = f"""<?xml version="1.0" encoding="utf-8"?>
   </style>
 </head>
 <body>
-  <div class="header"><b>TASKS ({total_count})</b> • Updated {now_str}</div>
+  <div class="header"><b>TASKS ({total_count})</b> &bull; Updated {now_str}</div>
   {sections_html}
 </body>
 </html>"""
 
-# Package into todo.epub
 container_xml = """<?xml version="1.0" encoding="UTF-8"?>
 <container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">
   <rootfiles>
@@ -136,12 +177,12 @@ container_xml = """<?xml version="1.0" encoding="UTF-8"?>
 </container>"""
 
 content_opf = f"""<?xml version="1.0" encoding="UTF-8"?>
-<package xmlns="http://idpf.org" unique-identifier="BookId" version="2.0">
-  <metadata xmlns:dc="http://purl.org">
+<package xmlns="{OPF_NS}" unique-identifier="BookId" version="2.0">
+  <metadata xmlns:dc="{DC_NS}">
     <dc:title>To-Do ({now_str})</dc:title>
-    <dc:creator>Doc Sync</dc:creator>
+    <dc:creator>SharePoint Sync</dc:creator>
     <dc:language>en</dc:language>
-    <dc:identifier id="BookId">urn:uuid:x4-Doc-todo</dc:identifier>
+    <dc:identifier id="BookId">urn:uuid:x4-sharepoint-todo</dc:identifier>
   </metadata>
   <manifest>
     <item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/>
@@ -152,9 +193,9 @@ content_opf = f"""<?xml version="1.0" encoding="UTF-8"?>
   </spine>
 </package>"""
 
-toc_ncx = """<?xml version="1.0" encoding="UTF-8"?>
-<ncx xmlns="http://daisy.org" version="2005-1">
-  <head><meta name="dtb:uid" content="urn:uuid:x4-Doc-todo"/></head>
+toc_ncx = f"""<?xml version="1.0" encoding="UTF-8"?>
+<ncx xmlns="{NCX_NS}" version="2005-1">
+  <head><meta name="dtb:uid" content="urn:uuid:x4-sharepoint-todo"/></head>
   <docTitle><text>To-Do List</text></docTitle>
   <navMap>
     <navPoint id="navPoint-1" playOrder="1">
@@ -171,14 +212,10 @@ with zipfile.ZipFile(epub_path, "w") as zf:
   zf.writestr("OEBPS/toc.ncx", toc_ncx)
   zf.writestr("OEBPS/todo.xhtml", xhtml_content)
 
-# Generate static OPDS 1.2 feed
-ATOM_NS = "http://www.w3.org/" + "2005/Atom"
-OPDS_NS = "http://opds-spec.org/" + "2010/catalog"
-ACQ_REL = "http://opds-spec.org/" + "acquisition"
-
+base_url = f"https://{GITHUB_USER}.github.io/{REPO_NAME}"
+epub_url = f"{base_url}/todo.epub"
+opds_url = f"{base_url}/opds.xml"
 iso_now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-epub_url = f"https://{GITHUB_USER}.github.io/{REPO_NAME}/todo.epub"
-opds_url = f"https://{GITHUB_USER}.github.io/{REPO_NAME}/opds.xml"
 
 opds_xml = f"""<?xml version="1.0" encoding="UTF-8"?>
 <feed xmlns="{ATOM_NS}" xmlns:opds="{OPDS_NS}">
