@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://w3.org" xmlns:opds="http://opds-spec.org">
+  <id>urn:uuid:x4-todo-catalog</id>
+  <title>To-Do</title>
+  <updated>2027-01-02T09:36:30Z</updated>
+  <link rel="self" href="https://jonkao-git.github.io/task-list/opds.xml" type="application/atom+xml;profile=opds-catalog;kind=acquisition"/>
+  <link rel="start" href="https://jonkao-git.github.io/task-list/opds.xml" type="application/atom+xml;profile=opds-catalog;kind=acquisition"/>
+  <entry>
+    <title>To-Do (0 tasks • 02 Jan, 09:36 AM)</title>
+    <id>urn:uuid:x4-todo-1798882590</id>
+    <updated>2027-01-02T09:36:30Z</updated>
+    <author><name>Doc</name></author>
+    <summary>Ongoing: 0 | Awaiting: 0 | Processing: 0</summary>
+    <link rel="http://opds-spec.org" href="https://jonkao-git.github.io/task-list/todo.epub" type="application/epub+zip"/>
+  </entry>
+</feed>
