@@ -21,11 +21,19 @@ jobs:
           mkdir -p "$(dirname "PublicTask.json")"
           printf '%s\n' "$PAYLOAD_JSON" > PublicTask.json
 
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Generate EPUB and OPDS feed
+        run: python todo_build.py
+          
       - name: Commit and push if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add PublicTask.json
+          git add PublicTask.json todo.epub opds.xml
           if ! git diff --staged --quiet; then
             git commit -m "Update PublicTask.json from SharePoint"
             git push
