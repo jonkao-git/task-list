@@ -34,4 +34,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@https://github.com"
           git add todo.epub opds.xml
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Update X4 todo EPUB" && git push)
+          if ! git diff --staged --quiet; then
+            git commit -m "Update X4 todo EPUB"
+            git pull --rebase origin main
+            git push origin main
+          fi
