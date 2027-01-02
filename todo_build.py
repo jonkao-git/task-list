@@ -180,7 +180,7 @@ content_opf = f"""<?xml version="1.0" encoding="UTF-8"?>
 <package xmlns="{OPF_NS}" unique-identifier="BookId" version="2.0">
   <metadata xmlns:dc="{DC_NS}">
     <dc:title>To-Do ({now_str})</dc:title>
-    <dc:creator>SharePoint Sync</dc:creator>
+    <dc:creator>Sync</dc:creator>
     <dc:language>en</dc:language>
     <dc:identifier id="BookId">urn:uuid:x4-sharepoint-todo</dc:identifier>
   </metadata>
@@ -220,7 +220,7 @@ iso_now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 opds_xml = f"""<?xml version="1.0" encoding="UTF-8"?>
 <feed xmlns="{ATOM_NS}" xmlns:opds="{OPDS_NS}">
   <id>urn:uuid:x4-todo-catalog</id>
-  <title>SharePoint To-Do</title>
+  <title>To-Do</title>
   <updated>{iso_now}</updated>
   <link rel="self" href="{opds_url}" type="application/atom+xml;profile=opds-catalog;kind=acquisition"/>
   <link rel="start" href="{opds_url}" type="application/atom+xml;profile=opds-catalog;kind=acquisition"/>
@@ -228,7 +228,7 @@ opds_xml = f"""<?xml version="1.0" encoding="UTF-8"?>
     <title>To-Do ({total_count} tasks - {now_str})</title>
     <id>urn:uuid:x4-todo-{int(datetime.now().timestamp())}</id>
     <updated>{iso_now}</updated>
-    <author><name>SharePoint</name></author>
+    <author><name>TODO</name></author>
     <summary>Ongoing: {len(grouped['ongoing'])} | Awaiting: {len(grouped['awaiting feedback'])} | Processing: {len(grouped['in processing'])}</summary>
     <link rel="{ACQ_REL}" href="{epub_url}" type="application/epub+zip"/>
   </entry>
