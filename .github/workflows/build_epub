@@ -20,11 +20,11 @@ jobs:
           python-version: '3.11'
 
       - name: Generate EPUB and OPDS feed
-        run: python build_x4_todo.py
+        run: python todo_build.py
 
       - name: Commit updated EPUB and OPDS
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@https://github.com"
-          git add docs/todo.epub docs/opds.xml
+          git ./todo.epub ./opds.xml
           git diff --quiet && git diff --staged --quiet || (git commit -m "Update X4 todo EPUB" && git push)
