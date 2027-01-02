@@ -33,12 +33,6 @@
     {
       "Date": "2026-12-23",
       "Requestor": "Jordan Lim",
-      "Status": "Awaiting feedback",
-      "Title": "Membership Rider"
-    },
-    {
-      "Date": "2026-12-23",
-      "Requestor": "Jordan Lim",
       "Status": "In processing",
       "Title": "Membership clauses"
     },
@@ -47,6 +41,12 @@
       "Requestor": "Azusa Yamada",
       "Status": "In processing",
       "Title": "GFJ - Sponsorship"
+    },
+    {
+      "Date": "2027-01-02",
+      "Requestor": "Jonathan Kao (Legal)",
+      "Status": "In processing",
+      "Title": "asdf "
     }
   ]
 }
