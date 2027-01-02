@@ -28,7 +28,7 @@ STATUS_ORDER = [
 
 
 def parse_date(date_val):
-  """Converts common SharePoint date strings into sortable datetime objects."""
+  """Converts common date strings into sortable datetime objects."""
   s = str(date_val or "").strip()
   if not s:
     return datetime.max
@@ -139,9 +139,9 @@ content_opf = f"""<?xml version="1.0" encoding="UTF-8"?>
 <package xmlns="http://idpf.org" unique-identifier="BookId" version="2.0">
   <metadata xmlns:dc="http://purl.org">
     <dc:title>To-Do ({now_str})</dc:title>
-    <dc:creator>SharePoint Sync</dc:creator>
+    <dc:creator>Doc Sync</dc:creator>
     <dc:language>en</dc:language>
-    <dc:identifier id="BookId">urn:uuid:x4-sharepoint-todo</dc:identifier>
+    <dc:identifier id="BookId">urn:uuid:x4-Doc-todo</dc:identifier>
   </metadata>
   <manifest>
     <item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/>
@@ -154,7 +154,7 @@ content_opf = f"""<?xml version="1.0" encoding="UTF-8"?>
 
 toc_ncx = """<?xml version="1.0" encoding="UTF-8"?>
 <ncx xmlns="http://daisy.org" version="2005-1">
-  <head><meta name="dtb:uid" content="urn:uuid:x4-sharepoint-todo"/></head>
+  <head><meta name="dtb:uid" content="urn:uuid:x4-Doc-todo"/></head>
   <docTitle><text>To-Do List</text></docTitle>
   <navMap>
     <navPoint id="navPoint-1" playOrder="1">
@@ -173,13 +173,13 @@ with zipfile.ZipFile(epub_path, "w") as zf:
 
 # Generate static OPDS 1.2 feed
 iso_now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-epub_url = f"https://{GITHUB_USER}.github.io/{REPO_NAME}/todo.epub"
-opds_url = f"https://{GITHUB_USER}.github.io/{REPO_NAME}/opds.xml"
+epub_url = f"https://jonkao-git.github.io/task-list/todo.epub"
+opds_url = f"https://jonkao-git.github.io/task-list/opds.xml"
 
 opds_xml = f"""<?xml version="1.0" encoding="UTF-8"?>
 <feed xmlns="http://w3.org" xmlns:opds="http://opds-spec.org">
   <id>urn:uuid:x4-todo-catalog</id>
-  <title>SharePoint To-Do</title>
+  <title>To-Do</title>
   <updated>{iso_now}</updated>
   <link rel="self" href="{opds_url}" type="application/atom+xml;profile=opds-catalog;kind=acquisition"/>
   <link rel="start" href="{opds_url}" type="application/atom+xml;profile=opds-catalog;kind=acquisition"/>
@@ -187,7 +187,7 @@ opds_xml = f"""<?xml version="1.0" encoding="UTF-8"?>
     <title>To-Do ({total_count} tasks • {now_str})</title>
     <id>urn:uuid:x4-todo-{int(datetime.now().timestamp())}</id>
     <updated>{iso_now}</updated>
-    <author><name>SharePoint</name></author>
+    <author><name>Doc</name></author>
     <summary>Ongoing: {len(grouped['ongoing'])} | Awaiting: {len(grouped['awaiting feedback'])} | Processing: {len(grouped['in processing'])}</summary>
     <link rel="http://opds-spec.org" href="{epub_url}" type="application/epub+zip"/>
   </entry>
