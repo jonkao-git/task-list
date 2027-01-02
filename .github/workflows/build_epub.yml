@@ -1,9 +1,8 @@
 name: Build To-Do
 
 on:
-  push:
-    paths:
-      - 'PublicTask.json' # <-- Match your JSON filename
+   repository_dispatch:
+    types: [sharepoint-list-updated]
 
 permissions:
   contents: write
