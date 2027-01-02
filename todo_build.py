@@ -173,8 +173,8 @@ with zipfile.ZipFile(epub_path, "w") as zf:
 
 # Generate static OPDS 1.2 feed
 iso_now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-epub_url = f"https://jonkao-git.github.io/task-list/todo.epub"
-opds_url = f"https://jonkao-git.github.io/task-list/opds.xml"
+epub_url = f"https://{GITHUB_USER}.github.io/{REPO_NAME}/todo.epub"
+opds_url = f"https://{GITHUB_USER}.github.io/{REPO_NAME}/opds.xml"
 
 opds_xml = f"""<?xml version="1.0" encoding="UTF-8"?>
 <feed xmlns="http://w3.org" xmlns:opds="http://opds-spec.org">
@@ -187,7 +187,7 @@ opds_xml = f"""<?xml version="1.0" encoding="UTF-8"?>
     <title>To-Do ({total_count} tasks • {now_str})</title>
     <id>urn:uuid:x4-todo-{int(datetime.now().timestamp())}</id>
     <updated>{iso_now}</updated>
-    <author><name>Doc</name></author>
+    <author><name>TODO</name></author>
     <summary>Ongoing: {len(grouped['ongoing'])} | Awaiting: {len(grouped['awaiting feedback'])} | Processing: {len(grouped['in processing'])}</summary>
     <link rel="http://opds-spec.org" href="{epub_url}" type="application/epub+zip"/>
   </entry>
