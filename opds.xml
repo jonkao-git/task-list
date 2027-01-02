@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<feed xmlns="http://www.w3.org/2005/Atom" xmlns:opds="http://opds-spec.org/2010/catalog">
+<feed xmlns="http://w3.org2005/Atom" xmlns:opds="http://opds-spec.org2010/catalog">
   <id>urn:uuid:x4-todo-catalog</id>
-  <title>SharePoint To-Do</title>
-  <updated>2027-01-02T09:51:50Z</updated>
+  <title>To-Do</title>
+  <updated>2027-01-02T09:57:49Z</updated>
   <link rel="self" href="https://jonkao-git.github.io/task-list/opds.xml" type="application/atom+xml;profile=opds-catalog;kind=acquisition"/>
   <link rel="start" href="https://jonkao-git.github.io/task-list/opds.xml" type="application/atom+xml;profile=opds-catalog;kind=acquisition"/>
   <entry>
-    <title>To-Do (0 tasks - 02 Jan, 09:51 AM)</title>
-    <id>urn:uuid:x4-todo-1798883510</id>
-    <updated>2027-01-02T09:51:50Z</updated>
-    <author><name>SharePoint</name></author>
-    <summary>Ongoing: 0 | Awaiting: 0 | Processing: 0</summary>
-    <link rel="http://opds-spec.org/acquisition" href="https://jonkao-git.github.io/task-list/todo.epub" type="application/epub+zip"/>
+    <title>To-Do (8 tasks - 02 Jan, 09:57 AM)</title>
+    <id>urn:uuid:x4-todo-1798883869</id>
+    <updated>2027-01-02T09:57:49Z</updated>
+    <author><name>TODO</name></author>
+    <summary>Ongoing: 5 | Awaiting: 0 | Processing: 3</summary>
+    <link rel="http://opds-spec.orgacquisition" href="https://jonkao-git.github.io/task-list/todo.epub" type="application/epub+zip"/>
   </entry>
 </feed>
