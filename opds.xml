@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<feed xmlns="http://w3.org2005/Atom" xmlns:opds="http://opds-spec.org2010/catalog">
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:opds="http://opds-spec.org/2010/catalog">
   <id>urn:uuid:x4-todo-catalog</id>
   <title>To-Do</title>
   <updated>2027-01-02T09:57:49Z</updated>
@@ -11,6 +11,6 @@
     <updated>2027-01-02T09:57:49Z</updated>
     <author><name>TODO</name></author>
     <summary>Ongoing: 5 | Awaiting: 0 | Processing: 3</summary>
-    <link rel="http://opds-spec.orgacquisition" href="https://jonkao-git.github.io/task-list/todo.epub" type="application/epub+zip"/>
+    <link rel="http://opds-spec.org/acquisition" href="https://jonkao-git.github.io/task-list/todo.epub" type="application/epub+zip"/>
   </entry>
 </feed>
