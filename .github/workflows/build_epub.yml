@@ -1,8 +1,16 @@
 name: Build To-Do
 
 on:
-   repository_dispatch:
-    types: [sharepoint-list-updated]
+  push:
+    branches:
+      - main
+    paths:
+      - 'PublicTask.json'
+  workflow_dispatch:
+
+concurrency:
+  group: build-x4-todo
+  cancel-in-progress: false
 
 permissions:
   contents: write
