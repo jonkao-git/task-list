@@ -172,24 +172,28 @@ with zipfile.ZipFile(epub_path, "w") as zf:
   zf.writestr("OEBPS/todo.xhtml", xhtml_content)
 
 # Generate static OPDS 1.2 feed
+ATOM_NS = "http://www.w3.org/" + "2005/Atom"
+OPDS_NS = "http://opds-spec.org/" + "2010/catalog"
+ACQ_REL = "http://opds-spec.org/" + "acquisition"
+
 iso_now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 epub_url = f"https://{GITHUB_USER}.github.io/{REPO_NAME}/todo.epub"
 opds_url = f"https://{GITHUB_USER}.github.io/{REPO_NAME}/opds.xml"
 
 opds_xml = f"""<?xml version="1.0" encoding="UTF-8"?>
-<feed xmlns="http://w3.org" xmlns:opds="http://opds-spec.org">
+<feed xmlns="{ATOM_NS}" xmlns:opds="{OPDS_NS}">
   <id>urn:uuid:x4-todo-catalog</id>
-  <title>To-Do</title>
+  <title>SharePoint To-Do</title>
   <updated>{iso_now}</updated>
   <link rel="self" href="{opds_url}" type="application/atom+xml;profile=opds-catalog;kind=acquisition"/>
   <link rel="start" href="{opds_url}" type="application/atom+xml;profile=opds-catalog;kind=acquisition"/>
   <entry>
-    <title>To-Do ({total_count} tasks • {now_str})</title>
+    <title>To-Do ({total_count} tasks - {now_str})</title>
     <id>urn:uuid:x4-todo-{int(datetime.now().timestamp())}</id>
     <updated>{iso_now}</updated>
-    <author><name>TODO</name></author>
+    <author><name>SharePoint</name></author>
     <summary>Ongoing: {len(grouped['ongoing'])} | Awaiting: {len(grouped['awaiting feedback'])} | Processing: {len(grouped['in processing'])}</summary>
-    <link rel="http://opds-spec.org" href="{epub_url}" type="application/epub+zip"/>
+    <link rel="{ACQ_REL}" href="{epub_url}" type="application/epub+zip"/>
   </entry>
 </feed>"""
 
