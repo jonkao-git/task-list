@@ -2,7 +2,7 @@ name: Build To-Do
 
 on:
   workflow_run:
-    workflows: ["NAME OF YOUR SHAREPOINT WORKFLOW"] 
+    workflows: [sharepoint-list-updated] 
     types:
       - completed
   push:
