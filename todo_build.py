@@ -103,10 +103,8 @@ for key, display_label in STATUS_ORDER:
     requestor = html.escape(
         clean_field(t.get("Requestor") or t.get("requestor"))
     )
-    req_html = (
-        f' <span class="req">&mdash; {requestor}</span>' if requestor else ""
-    )
-    rows += f'<div class="item">&bull; {title}{req_html}</div>\n'
+    req_html = f' <span class="req">— {requestor}</span>' if requestor else ""
+rows += f'<div class="item">• {title}{req_html}</div>\n'
 
   sections_html += f"""
   <h2>{display_label} ({len(items)})</h2>
@@ -117,13 +115,13 @@ if not sections_html:
   sections_html = '<div class="item">No active tasks!</div>'
 
 # Build clean namespaces without truncation
-XHTML_NS = "http://w3.org" + "1999/xhtml"
-OPF_NS = "http://idpf.org" + "2007/opf"
-DC_NS = "http://purl.org" + "dc/elements/1.1/"
-NCX_NS = "http://daisy.org" + "z3986/2005/ncx/"
-ATOM_NS = "http://w3.org" + "2005/Atom"
-OPDS_NS = "http://opds-spec.org" + "2010/catalog"
-ACQ_REL = "http://opds-spec.org" + "acquisition"
+XHTML_NS = "http://www.w3.org/1999/xhtml"
+OPF_NS = "http://idpf.org/2007/opf"
+DC_NS = "http://purl.org/dc/elements/1.1/"
+NCX_NS = "http://daisy.org/z3986/2005/ncx/"
+ATOM_NS = "http://www.w3.org/2005/Atom"
+OPDS_NS = "http://opds-spec.org/2010/catalog"
+ACQ_REL = "http://opds-spec.org/acquisition"
 
 xhtml_content = f"""<?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE html>
@@ -164,7 +162,7 @@ xhtml_content = f"""<?xml version="1.0" encoding="utf-8"?>
   </style>
 </head>
 <body>
-  <div class="header"><b>TASKS ({total_count})</b> &bull; Updated {now_str}</div>
+ <div class="header"><b>TASKS ({total_count})</b> • Updated {now_str}</div>
   {sections_html}
 </body>
 </html>"""
